@@ -3,7 +3,9 @@ import { io } from "socket.io-client";
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:4000";
 
-// idle -> searching -> chatting -> (skip/leave) -> idle or searching
+// idle -> searching -> chatting -> (skip/leave) -> idle, disconnected or searching 
+//disconnected -> waiting on the chat screen window 
+
 export default function App() {
   const [status, setStatus] = useState("idle");
   const [messages, setMessages] = useState([]);
@@ -40,7 +42,7 @@ export default function App() {
         { from: "system", text: "Stranger disconnected." },
       ]);
       setStrangerTyping(false);
-      setStatus("idle");
+      setStatus("disconnected");
     });
 
     return () => socket.disconnect();
@@ -109,7 +111,7 @@ export default function App() {
       <main className="stage">
         {status === "idle" && <IdlePanel onStart={startSearch} />}
         {status === "searching" && <SearchingPanel onCancel={cancelSearch} />}
-        {status === "chatting" && (
+        {(status === "chatting" || status==="disconnected") && (
           <ChatPanel
             messages={messages}
             strangerTyping={strangerTyping}
@@ -119,6 +121,7 @@ export default function App() {
             onSkip={skip}
             onStop={stop}
             logEndRef={logEndRef}
+            status = {status}
           />
         )}
       </main>
@@ -189,6 +192,7 @@ function ChatPanel({
   onSkip,
   onStop,
   logEndRef,
+  status
 }) {
   return (
     <div className="panel chat-panel">
@@ -225,7 +229,7 @@ function ChatPanel({
           autoFocus
           maxLength={2000}
         />
-        <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>
+        <button type="submit" className="btn btn-primary" disabled={!draft.trim() || status === "disconnected"}>
           Send
         </button>
       </form>
