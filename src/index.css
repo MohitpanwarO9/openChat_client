@@ -388,10 +388,18 @@ button {
 
 @media (max-width: 480px) {
   .app {
-    padding: 16px 14px 12px;
+    padding: 12px 12px 8px;
   }
 
   .chat-panel {
-    height: 65vh;
+    height: calc(100dvh - 130px); /* full screen minus header + footer + padding */
+    min-height: 0;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .stage {
+    padding: 12px 0;
   }
 }
