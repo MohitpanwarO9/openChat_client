@@ -103,7 +103,7 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">
             ◇
           </span>
-          <span className="brand-name">Signal</span>
+          <span className="brand-name">OpenChat</span>
         </div>
         <StatusPill status={status} onlineCount={onlineCount} />
       </header>
